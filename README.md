@@ -2,7 +2,7 @@
 
 Andrew Tawfeek, Quilter final-round presentation.
 
-**View online:** https://andrew-tawfeek.github.io/wild-knot-mosaics/
+**View online:** https://atawfeek.com/wild-knot-mosaics/
 
 Or clone and open `index.html` in Chrome, Edge or Firefox (works offline). Arrow keys or space step through the slides and their builds; several figures can be dragged to rotate.
 
