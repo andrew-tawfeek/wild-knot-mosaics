@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layered mosaics: knot mosaics as circuit boards</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="tabs">
+  <b>Layered mosaics</b>
+  <a href="#lift" data-tab="lift">1 · Mosaic → board</a>
+  <a href="#read" data-tab="read">2 · Board → mosaic</a>
+  <a href="#layers" data-tab="layers">3 · More layers</a>
+  <a href="#knot" data-tab="knot">4 · What happens to knotting</a>
+  <a href="#box" data-tab="box">5 · Black boxes &amp; vias</a>
+  <span class="right"><a class="keep" href="../slides.html">slides</a> &nbsp;·&nbsp; <a class="keep" href="../explorer/index.html">recursive explorer</a></span>
+</nav>
+<main>
+
+<header class="hero">
+  <div class="kicker">Working notebook · Quilter final</div>
+  <h1>A circuit board is a stack of mosaics</h1>
+  <p class="lede">A crossing tile says "one strand passes over another". A board says "one trace is on a higher layer than another". This notebook takes that sentence literally and follows it: from a mosaic to a board, from a board back to a mosaic, up to more layers, and into the black boxes. Tabs 1, 3 and 4 share one mosaic; change it anywhere.</p>
+</header>
+
+<!-- ============================== 1 ============================== -->
+<section class="tab" id="lift">
+  <div class="kicker">1 · Mosaic → board</div>
+  <h2>Over is a higher layer. Changing layer is a via tile.</h2>
+  <p class="sub">Paint a mosaic on the left. The right side lifts it onto copper: at every crossing the over strand sits on a higher layer than the under strand, and wherever a strand has to change layer a <b>via tile</b> is placed. Choose how many layers, and whether the knot must be kept.</p>
+
+  <div class="cols">
+    <div class="card">
+      <div class="bar">
+        <select class="preset"></select>
+        <label class="small">size <select id="size"></select></label>
+        <button id="clear">clear</button>
+      </div>
+      <svg id="editor" class="viz" style="cursor:crosshair; touch-action:none"></svg>
+      <div class="palette" id="palette"></div>
+      <div class="bar">
+        <button id="zoom" title="Def. 4.1.1: every tile becomes a 3x3 block">3-zoom (Def. 4.1.1)</button>
+        <button id="flip" title="Swap every T9 and T10">Mirror crossings</button>
+        <button id="toRead">Open this board in tab 2 →</button>
+      </div>
+    </div>
+    <div class="card dark">
+      <div class="bar">
+        <label class="small light">layers <select id="k"><option>2</option><option>3</option><option>4</option></select></label>
+        <span class="seg" id="keep"><button data-keep="1" class="on">keep the knot</button><button data-keep="0">router's choice</button></span>
+      </div>
+      <div class="bar" id="views"></div>
+      <svg id="board" class="viz"></svg>
+      <canvas id="stack" class="viz" style="display:none"></canvas>
+      <div class="bar" id="morphbar" style="display:none">
+        <label class="small light">knot (Def. 4.2.6 cubes) <input type="range" id="morph" min="0" max="1" step="0.01" value="1" style="width:170px"> copper layers</label>
+        <span class="small light">drag to rotate</span>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="cols">
+    <div class="card"><h3 style="margin-top:0">Strands</h3><table id="strands"></table></div>
+    <div>
+      <div class="note" id="finding"></div>
+      <div class="note idea"><b>Definition being tried.</b> A <i>k</i>-layer mosaic is <i>k</i> mosaics on one grid that use only the crossing-free tiles T<sub>0</sub>–T<sub>8</sub>, plus <b>via tiles</b>: one-arc tiles whose two connection points lie on different layers and which occupy their cell on every layer (a through-hole). Looking straight down gives back an ordinary knot mosaic, where T<sub>9</sub> and T<sub>10</sub> record which layer is higher.</div>
+      <div class="note"><b>Two rules for the lift.</b> <i>Keep the knot</i>: the strand drawn as over must end up on the higher layer, so the board is the same knot. <i>Router's choice</i>: the two strands only have to be on <i>different</i> layers, because a board cares about connections and not about knot type. The crossings are then re-chosen to cost the fewest vias, and "write back" shows you the new mosaic.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 2 ============================== -->
+<section class="tab" id="read">
+  <div class="kicker">2 · Board → mosaic</div>
+  <h2>Start from a PCB and look straight down</h2>
+  <p class="sub">Draw copper on the left: pick a layer, drag across cells to lay a trace, drop vias and pads. The right side names the tile each cell would be. Most cells are one of the eleven tiles. The ones that are not are the interesting part, because they say what a mosaic language for boards still needs.</p>
+
+  <div class="cols">
+    <div class="card dark">
+      <div class="bar">
+        <select id="boardPreset"></select>
+        <label class="small light">size <select id="bsize"><option>5</option><option>7</option><option>9</option><option>12</option></select></label>
+        <label class="small light">layers <select id="bk"><option>2</option><option>3</option><option>4</option></select></label>
+      </div>
+      <div class="bar"><span class="small light">draw on</span><span class="seg" id="blayer"></span></div>
+      <div class="bar"><span class="seg" id="btool"><button data-tool="trace" class="on">trace</button><button data-tool="via">via</button><button data-tool="pad">pad</button><button data-tool="erase">erase</button></span><button id="bclear">clear board</button></div>
+      <svg id="pcb" class="viz" style="cursor:crosshair; touch-action:none"></svg>
+      <div class="legend" id="blegend"></div>
+    </div>
+    <div class="card">
+      <div class="bar"><b>Seen from above, as a mosaic</b><button id="toLift" style="margin-left:auto">Open this mosaic in tab 1 →</button></div>
+      <svg id="flat" class="viz"></svg>
+      <div class="stats" id="readStats" style="grid-template-columns:repeat(3,1fr)"></div>
+      <table id="readNotes"></table>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:18px">
+    <div class="note idea"><b>The dictionary, cell by cell.</b> One layer, one trace through the cell: T<sub>1</sub>–T<sub>6</sub>. Two layers, straight and perpendicular: T<sub>9</sub> if the east–west trace is higher, T<sub>10</sub> otherwise. Two bends that avoid each other: T<sub>7</sub> or T<sub>8</sub>, on any layers. A via with one trace in and one out: the same one-arc tile, marked as a via. A pad: a strand end.</div>
+    <div class="note"><b>What does not fit.</b> <span class="tag no">stacked</span> two layers leaving a cell through the same side: a mosaic side has one connection point, so this needs a wider tile (tab 5). <span class="tag no">conflict</span> two traces crossing on one layer: a singular crossing, drawn as T<sub>∞</sub>. <span class="tag hyp">branch</span> three copper ends meeting: nets are trees, strands are arcs. <span class="tag hyp">loose</span> copper that just stops.</div>
+  </div>
+</section>
+
+<!-- ============================== 3 ============================== -->
+<section class="tab" id="layers">
+  <div class="kicker">3 · More layers</div>
+  <h2>What does a third layer buy?</h2>
+  <p class="sub">The same mosaic, lifted onto 1, 2, 3 and 4 layers under both rules. Each number is the fewest vias, found by exhaustive search. Click a cell of the table to see that board.</p>
+
+  <div class="cols">
+    <div>
+      <div class="bar"><select class="preset"></select></div>
+      <table id="layerTable" class="pick"></table>
+      <div class="note" id="layerNote"></div>
+      <div class="note idea"><b>Keeping the knot, layers help only so far.</b> On 2 layers the vias are exactly the over/under switches: 2 per <i>bridge</i> (a maximal over-arc) of the diagram. Extra layers let a strand stay put where it is over one trace and under another, so the count can fall, but each stretch of a strand that is locally highest still needs a via at both ends, and a knot <i>K</i> has at least b(<i>K</i>) such stretches (its bridge number). So no board of a knot has fewer than 2·b(<i>K</i>) vias, on any number of layers. For the trefoil b = 2: the table stops at 4. <span class="tag hyp">my argument, to be checked against a reference</span></div>
+      <div class="note"><b>With router's choice, layers are colours.</b> Traces that must cross each other pairwise need pairwise different layers. That is graph colouring of the "must cross" graph, and for a bus it has an exact answer (below).</div>
+    </div>
+    <div class="card dark">
+      <canvas id="layerStack" class="viz"></canvas>
+      <div class="small light" id="layerCap" style="text-align:center"></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:34px">A bus: how many layers before any via is needed?</h3>
+  <div class="cols wide-right">
+    <div>
+      <p>Net <i>i</i> enters a region at slot <i>i</i> and has to leave at slot σ(<i>i</i>). Two nets must cross inside exactly when σ inverts them. Nets on one layer cannot cross, so each layer holds an increasing subsequence, and the fewest via-free layers is the length of the <b>longest decreasing subsequence</b> of σ. <span class="tag chk">checked for all 5,913 σ with n ≤ 7</span></p>
+      <div class="stats" id="busStats" style="grid-template-columns:repeat(3,1fr)"></div>
+      <div class="note" id="busWhy"></div>
+    </div>
+    <div class="card dark">
+      <div class="bar">
+        <label class="small light">nets <input type="range" id="busN" min="2" max="8" value="6" style="width:90px"></label>
+        <button id="busId">in order</button><button id="busRev">reversed</button><button id="busRand">shuffle</button><button id="busRot">rotate</button>
+        <button id="busMode" class="on">layered</button>
+      </div>
+      <svg id="bus" class="viz wide" viewBox="0 0 640 360" style="touch-action:none"></svg>
+      <div class="small light">Click two pins on the right to swap them.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 4 ============================== -->
+<section class="tab" id="knot">
+  <div class="kicker">4 · What happens to knotting</div>
+  <h2>A board pays for knottedness in vias</h2>
+  <p class="sub"><b>Click a crossing to flip it</b> (swap which strand is over) and watch three things at once: the vias the board needs, whether the strand is still knotted, and whether the components are still linked. A router flips crossings freely; this shows what that freedom does to the knot.</p>
+
+  <div class="cols">
+    <div class="card">
+      <div class="bar"><select class="preset"></select><button id="cheapest" class="primary">Flip to the cheapest board</button><button id="restore">restore</button></div>
+      <svg id="knotView" class="viz" style="cursor:pointer"></svg>
+    </div>
+    <div>
+      <div class="stats" id="knotStats" style="grid-template-columns:repeat(2,1fr)"></div>
+      <div class="note" id="knotVerdict"></div>
+      <div class="card dark" style="margin-top:14px"><canvas id="knotStack" class="viz wide"></canvas><div class="small light" style="text-align:center">the same strands on two layers · drag to rotate</div></div>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:18px">
+    <div class="note idea"><b>No vias, no knots.</b> If a 2-layer board has no via, every closed trace lies flat in one layer without crossing itself, so it is an unknot, and the top layer lifts straight off the bottom one, so nothing is linked. Knotting and linking can only enter a board through vias.</div>
+    <div class="note"><b>Vias measure the picture, not the knot.</b> Load "Looks like a trefoil, is an unknot": the same 6 vias as the trefoil, but determinant 1. The determinant is unchanged by redrawing; the via count is not. So vias of a diagram ≥ 2 × bridge number of the knot, with equality only for a well-drawn diagram. <span class="tag hyp">my argument, to be checked against a reference</span></div>
+  </div>
+</section>
+
+<!-- ============================== 5 ============================== -->
+<section class="tab" id="box">
+  <div class="kicker">5 · Black boxes &amp; vias</div>
+  <h2>What a T<sub>∞</sub> tile means on a board</h2>
+  <p class="sub">In the paper T<sub>∞</sub> is a placeholder with a port contract: its child mosaic must match "the number, sides, and strand directions" of its connection points (Def. 4.2.2). Three board readings of that idea, from smallest to largest.</p>
+
+  <h3>a · A via is the smallest black box</h3>
+  <div class="cols wide-right">
+    <div>
+      <p>A via tile has two connection points, like a degree-2 T<sub>∞</sub>. What is inside is a single vertical segment: the child is not a smaller mosaic in the plane but a step in the <i>z</i> direction. Tree mosaics recurse in scale; vias recurse in height.</p>
+      <p>This suggests one object instead of two: <b>a T<sub>∞</sub> whose ports each carry a layer</b>. If both ports are on the same layer and the child is a sub-mosaic, it is the paper's tile. If the ports are on different layers and the child is a post, it is a via.</p>
+    </div>
+    <div class="card dark"><canvas id="viaStack" class="viz wide"></canvas><div class="small light" style="text-align:center">three nets that all cross, squeezed onto two layers: the yellow post is one such box · drag to rotate</div></div>
+  </div>
+
+  <h3 style="margin-top:30px">b · A degree-4 T<sub>∞</sub> is a crossing nobody has resolved yet</h3>
+  <div class="cols">
+    <div>
+      <p>With four connection points T<sub>∞</sub> is a <i>singular</i> crossing: two strands through one point with no over or under (Def. 4.2.6). On a board that is a topological route with a same-layer conflict. Resolving it means choosing its child: T<sub>9</sub> or T<sub>10</sub>, i.e. which net takes the higher layer.</p>
+      <div class="bar"><button id="loadConflict" class="primary">Load "bus meets bus" in tab 1</button><button id="loadStar">Load "three nets that all cross"</button></div>
+      <p class="small">Then choose <i>router's choice</i>: every pink <b>?</b> is replaced by the resolution that costs the fewest vias overall.</p>
+    </div>
+    <div class="note idea"><b>Same move as in singular knot theory.</b> A singular crossing resolves to an over or an under crossing. Knot theory asks which knot each resolution gives; routing puts a price on each resolution and asks for the cheapest. Tab 2 reaches the same tile from the other side: draw two traces crossing on one layer and the cell flattens to a T<sub>∞</sub>.</div>
+  </div>
+
+  <h3 style="margin-top:30px">c · A sub-board in a box: the port contract needs layers</h3>
+  <div class="cols">
+    <div class="card dark">
+      <div class="bar"><label class="small light">depth <input type="range" id="depth" min="0" max="4" value="2" style="width:140px"></label><span class="seg" id="nestKeep"><button data-keep="1" class="on">keep the knot</button><button data-keep="0">router's choice</button></span></div>
+      <svg id="nest" class="viz"></svg>
+    </div>
+    <div>
+      <p>The tree mosaic of the paper's Fig. 18(B), lifted level by level: a root loop with one T<sub>∞</sub>, and inside every T<sub>∞</sub> the same 5×5 trefoil tangle with a T<sub>∞</sub> of its own.</p>
+      <div class="stats" id="nestStats" style="grid-template-columns:repeat(3,1fr)"></div>
+      <div class="note" id="nestNote"></div>
+      <div class="note idea"><b>Extension of Def. 4.2.2 being tried.</b> A child's boundary connection points must match its T<sub>∞</sub> in number, side, direction <b>and layer</b>. Where the layers disagree, the mismatch has to be paid for with a via at the port.</div>
+    </div>
+  </div>
+</section>
+
+<footer>Logic in <code>web/lens.js</code> (also runs under Node), drawing in <code>web/draw.js</code>, wiring in <code>web/app.js</code>. Every number here is re-derived by <code>node web/check.js</code>. Tile numbering and definition numbers follow <i>Taming Wild Knots with Mosaics</i> (Deng, Henrich, Kawano, Tawfeek, arXiv 2605.14185). Not modelled: clearance, trace width, vias wider than a tile, blind and buried vias, 45° geometry. Open this file directly; no server needed.</footer>
+</main>
+<script src="lens.js"></script>
+<script src="tubes.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

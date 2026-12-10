@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wild knot mosaics · Andrew Tawfeek</title>
+<link rel="stylesheet" href="slides/deck.css">
+</head>
+<body>
+<!-- Deck v4 (2026-12-09 night). Print to PDF: Ctrl/Cmd-P, landscape, background graphics on. Arrows / space: move and step through builds. Drag any 3-D figure to turn it. N: speaker notes. F: fullscreen. Open this file directly; no server. -->
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide" data-widget="title">
+  <div class="cols l60">
+    <div>
+      <p class="mono" style="color:var(--accent);letter-spacing:.14em;font-size:15px">QUILTER · APPLIED SCIENTIST · FINAL ROUND</p>
+      <h1>Wild knot mosaics</h1>
+      <p style="font:400 30px/1.25 var(--serif);margin-top:18px;color:#3a362f">From knot crossings to PCB vias</p>
+      <p style="margin-top:44px"><b>Andrew Tawfeek</b></p>
+      <p class="small" style="margin-top:4px">Research Scientist, Georgia Tech Research Institute</p>
+      <p class="tiny">With Mary Deng, Allison Henrich and Sean Kawano · <i>Taming Wild Knots with Mosaics</i> (arXiv 2605.14185) · <i>The KnotMosaics package for SageMath</i> (arXiv 2605.14189)</p>
+    </div>
+    <div class="fig title-knot">
+      <div class="knot-playback" role="img" aria-label="Continuous zoom into the wild point of Fox’s wild slip knot">
+        <video class="knot-intro" muted playsinline preload="auto" poster="slides/fig/wild-slip-knot.jpg" src="slides/fig/wild-slip-knot.mp4"></video>
+        <video class="knot-loop" muted playsinline preload="auto" loop src="slides/fig/wild-slip-knot-loop.mp4"></video>
+        <canvas width="854" height="480" class="slip-inspector" title="Drag to inspect the finite model. Double-click to resume the film." aria-label="Rotatable finite model of the wild slip knot"></canvas>
+      </div>
+      <img class="print-knot" src="slides/fig/wild-slip-knot.jpg" alt="Fox’s wild slip knot">
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-widget="knotMorph">
+  <h2><small>Through seven crossings</small><span>Periodic Table of Prime Knots</span></h2>
+  <p class="mosaic-citation">Lomonaco–Kauffman (2008) · Mosaic equivalence proved by Kuriya–Shehab (2014)</p>
+  <div class="morph-scene">
+    <canvas width="1140" height="550" role="img" aria-label="A table of floating knot diagrams. Advance to enlarge the five-crossing twist knot, then advance to form its mosaic."></canvas>
+    <div class="zoom-overlay"><svg role="img" aria-label="The same knot represented by a seven-by-seven mosaic"></svg></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-widget="tiles">
+  <h2><small>Background · Lomonaco–Kauffman 2008</small>A knot is a matrix of eleven tiles</h2>
+  <div class="tiles"></div>
+  <div class="cols l60" style="margin-top:18px">
+    <div>
+      <div class="def"><span class="label">Definition</span>An <b><i>n</i>-mosaic</b> is an <i>n</i> × <i>n</i> matrix with entries from T<sub>0</sub>, …, T<sub>10</sub>. It is a <b>knot mosaic</b> when it is <i>suitably connected</i>: every connection point of a tile meets a connection point of its neighbour.</div>
+    </div>
+    <div style="display:flex;gap:26px;align-items:center;justify-content:center;min-height:0;height:100%">
+      <div class="matrix"></div>
+      <div style="font-size:34px">=</div>
+      <div class="fig" style="width:250px;height:auto"><svg class="mosaic"></svg><div class="cap">A mosaic representing the trefoil 3<sub>1</sub>.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-widget="moves">
+  <h2><small>Equivalence · Section 2.4</small>Reidemeister moves as matrix changes</h2>
+  <div class="cols l60">
+    <div class="scene3d"><canvas width="660" height="430" role="img" aria-label="A trefoil on a six-by-six mosaic. Advance to highlight the two-by-two window for each move, then advance again to apply it."></canvas></div>
+    <div>
+      <p class="move-steps"></p>
+      <p class="move-name"></p>
+      <div class="move-row"><div class="matrix move-matrix"></div><div class="move-kpis"></div></div>
+      <div class="def" style="margin:14px 0 0;font-size:20px"><span class="label">Theorem · Kuriya–Shehab 2014</span>Two mosaics represent the same knot <b>if and only if</b> a finite sequence of mosaic Reidemeister moves and injections relates them.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-widget="sage">
+  <h2><small>Software · arXiv 2605.14189</small>KnotMosaics: the definitions, executable in Python</h2>
+  <div class="cols l60">
+    <pre class="sage"><b>sage:</b> M = Mosaic([[0,2,1,0,0], [2,9,10,1,0],
+                   [3,10,9,10,1], [0,3,7,8,4],
+                   [0,0,3,4,0]])
+<b>sage:</b> M.is_suitably_connected()
+True
+<b>sage:</b> M.number_of_crossings()
+5
+<b>sage:</b> Link(M.pd_code()).jones_polynomial()
+1/t - 1/t^2 + 2/t^3 - 1/t^4 + 1/t^5 - 1/t^6
+<b>sage:</b> Link(M.pd_code()).is_isotopic(Link(N.pd_code()))
+True
+<b>sage:</b> W = M.zoom()   <i># each tile becomes a 3 × 3 block</i></pre>
+    <figure class="figure-two">
+      <svg class="mosaic" viewBox="0 0 1 1" role="img" aria-label="The rightmost mosaic of the 5₂ knot in Figure 2"></svg>
+      <figcaption class="cap facts"></figcaption>
+      <div class="move-controls" hidden>
+        <button type="button" class="toggle"></button>
+        <button type="button" class="one-move">Step one move</button>
+        <label>Speed <select aria-label="Move playback speed"><option value="1">Talk</option><option value="0.06">Slow</option></select></label>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- Wild-knot history -->
+<section class="slide history" data-widget="wild">
+  <h2><small>Why wild knots · Section 1</small>Wild knots: pathological and infinitely complex</h2>
+  <div class="history-layout">
+    <div class="history-text">
+      <table class="timeline">
+      <tr data-step="0"><td>1948</td><td>Fox and Artin define wild knots.</td></tr>
+      <tr data-step="1" hidden><td>1949</td><td>Fox calls his wild slip knot a “remarkable simple closed curve.” Pull one loop through and another takes its place.</td></tr>
+      <tr data-step="2" hidden><td>1960s–70s</td><td>Researchers classify several special families of wild knots.</td></tr>
+      <tr data-step="5" hidden><td>2017</td><td>Kulikov shows that wild knot equivalence cannot be classified by countable structures.</td></tr>
+      <tr data-step="6" hidden class="now"><td>2026</td><td><b>Our result.</b> Every wild knot with isolated wild points of <i>p</i>-index at most 4 has a tree mosaic representative.</td></tr>
+      </table>
+      <p class="shell-say" hidden></p>
+    </div>
+    <div class="history-figure">
+      <canvas class="history-knot" width="840" height="660" role="img" aria-label="Draggable three-dimensional knot model"></canvas>
+      <canvas class="history-fox" width="854" height="480" role="img" aria-label="Fox’s wild slip knot. Drag to rotate." hidden></canvas>
+      <canvas class="shell-view" width="760" height="560" role="img" aria-label="Shrinking trefoils and nested spheres around the wild point. Drag to rotate." hidden></canvas>
+      <div class="shell-chain" data-stage="0" hidden></div>
+      <div class="history-caption cap">An infinite sum of trefoils, with one wild point.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 (optional) -->
+<section class="slide" data-widget="tree3d">
+  <h2><small>Optional · the same idea for Fox’s wild slip knot</small>Tree mosaics: a mosaic inside every black box</h2>
+  <div class="cols l40 top">
+    <div>
+      <div class="fig" style="height:190px"><canvas class="paper-slip" width="854" height="480" role="img" aria-label="Fox’s wild slip knot. Drag to rotate."></canvas><div class="cap">Fox’s wild slip knot</div></div>
+      <p style="margin-top:18px">A 3 × 3 root, then one 5 × 5 tangle, repeated forever.</p>
+      <p><b>Two small matrices describe infinitely many crossings.</b></p>
+      <svg class="slip-tree-path" viewBox="0 0 400 106" role="img" aria-label="An infinite path. The root carries the 3 by 3 mosaic. Its child and every later vertex carry the same 5 by 5 tangle.">
+        <svg class="root-mosaic" x="25" y="11" width="72" height="72"></svg>
+        <svg class="child-mosaic" x="178" y="3" width="80" height="80"></svg>
+        <path d="M61 93 H344" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <g fill="currentColor"><circle cx="61" cy="93" r="4.5"/><circle cx="218" cy="93" r="4.5"/></g>
+        <text x="350" y="96" font-size="27" fill="currentColor">…</text>
+      </svg>
+    </div>
+    <div class="scene3d">
+      <canvas width="700" height="440" role="img" aria-label="Nested mosaics of Fox’s wild slip knot in three dimensions. Advance to zoom into the next mosaic."></canvas>
+      <div class="btns"><button class="play">▶ keep zooming</button><button class="reset">reset</button></div>
+      <div class="cap depth"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-widget="treeAssembly">
+  <h2><small>What we proved</small>Tree mosaics capture a wide class of wild knots</h2>
+  <div class="cols l60 top">
+    <div>
+      <div class="def"><span class="label">Representation</span>Every wild knot with <b>isolated wild points</b> has a tree mosaic, as long as small spheres around each wild point meet the knot at most 4 times.</div>
+      <div class="def"><span class="label">Equivalence</span>Reidemeister-type moves on the mosaics in the tree, and absorbing a child into its parent, <b>never change the knot</b>.</div>
+      <div class="def"><span class="label">Finite is tame</span>A finite tree is an ordinary knot, drawn at mixed resolution. Wild points come only from <b>infinite paths</b>.</div>
+    </div>
+    <div class="fig tree-assembly">
+      <svg viewBox="0 0 1303 1153" role="img" aria-label="A finite tree with a mosaic at every vertex">
+        <image class="vertex-tree" href="slides/fig/wildmosaic.svg" width="1303" height="1153"/>
+        <g class="assembled" visibility="hidden"></g>
+      </svg>
+      <div class="cap">A tree mosaic: a small finite matrix on every vertex</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide dark" data-widget="pads">
+  <h2><small>Changing gear</small>How can mosaics help with PCB routing?</h2>
+  <div class="cols top">
+    <div class="buildlines">
+      <p data-k="0">Four <b>pads</b> on the edge of a region of one copper layer. A <b>net</b> joins the pads with the same letter. Traces of different nets may <b>never touch</b>.</p>
+      <p data-k="1">Order <b>A A B B</b> around the edge: both nets fit. No crossing.</p>
+      <p data-k="2">Order <b>A B A B</b>: the two nets <b>must cross</b>. On one layer that is a short circuit.</p>
+      <p data-k="3">So one net drops to a second layer through a <b>via</b>, passes under, and comes back up. Seen from above, that is an over/under crossing: a <b>crossing tile of a mosaic</b>.</p>
+    </div>
+    <div class="pad-disks">
+      <figure><canvas width="560" height="564" role="img" aria-label="A A B B. Drag to rotate the single disk and its two disjoint traces."></canvas><figcaption>A A B B</figcaption></figure>
+      <figure data-k="2"><canvas width="560" height="564" role="img" aria-label="A B A B. Drag to rotate. On the final build, two vias connect the blue trace to the lower disk."></canvas><figcaption>A B A B</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide dark" data-widget="trefoilLayers">
+  <h2><small>PCB routing · layer assignment</small>How many vias does this trefoil need?</h2>
+  <div class="trefoil-layout">
+    <div class="trefoil-copy">
+      <h3></h3>
+      <p class="trefoil-explanation"></p>
+      <div class="trefoil-comparison" hidden>
+        <p>Layer at each crossing visit, once around the loop</p>
+        <div class="trefoil-assignments"></div>
+      </div>
+    </div>
+    <figure class="trefoil-stack">
+      <canvas role="img" aria-label="Trefoil mosaic in three dimensions"></canvas>
+      <figcaption><span class="via-key" hidden>Via</span><span class="trefoil-gesture">Drag to rotate · scroll to zoom</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-widget="bring">
+  <h2><small>Where this goes</small>What I would bring to Quilter</h2>
+  <div class="cols closing">
+    <div class="closing-cards">
+      <div class="def" data-k="0"><div><span class="label">1 · A discrete language for topology</span>Finite descriptions of curves on a grid: what crosses, and what can change without changing that.</div><svg class="closing-tree" viewBox="-.03 -.03 3.06 3.06" role="img" aria-label="Fox’s tree mosaic with two levels of smaller mosaics inside the root."></svg></div>
+      <div class="def" data-k="1"><div><span class="label">2 · Computational tools</span>The theory ships as code: KnotMosaics for SageMath, built alongside the proofs.</div><svg class="closing-knot" role="img" aria-label="The five-crossing twist knot from the KnotMosaics example."></svg></div>
+      <div class="def" data-k="2"><div><span class="label">3 · Where I want to contribute</span>The topological router and especially the <b>homotopy team</b>: developing this language together, on real boards.</div><svg class="closing-layers" role="img" aria-label="The trefoil assigned to three copper layers with four vias."></svg></div>
+    </div>
+    <div class="signoff" data-k="2"><p>Thank you</p><p>Questions?</p></div>
+  </div>
+</section>
+
+<section id="prime-clarification" class="clarification" aria-labelledby="prime-question" hidden>
+  <h2 id="prime-question">What is a prime knot?</h2>
+  <p>A prime knot is a nontrivial knot that cannot be split into a connected sum of two nontrivial knots.</p>
+  <div class="sum-scene">
+  <canvas width="1140" height="340" role="img" aria-label="Draggable connected sum of a trefoil and a figure-eight"></canvas>
+  <div class="zoom-overlay"><svg viewBox="0 0 1140 340" aria-hidden="true">
+    <g class="cut-mark" stroke="#403b34" fill="none" stroke-width="2">
+      <path d="M570 78v139" stroke-dasharray="4 6"/>
+      <g transform="translate(570 74) rotate(90)"><circle cx="-8" cy="-5" r="3.7"/><circle cx="-8" cy="5" r="3.7"/><path d="M-5 -4L11 7M-5 4L11 -7"/></g>
+    </g>
+    <g class="factor-labels" text-anchor="middle"><text x="320" y="323">Trefoil · 3₁</text><text x="820" y="323">Figure-eight · 4₁</text></g>
+  </svg></div>
+  </div>
+  <div class="factor-theorem"><h3>Prime decomposition of tame knots · Horst Schubert, 1949</h3>
+    <p>Every nontrivial knot can be decomposed uniquely into a finite connected sum of prime knots, up to the order of the summands.</p>
+  </div>
+</section>
+
+<div id="nav"><button id="prev">←</button><button id="next">→</button><button id="toggleNotes">notes (N)</button></div>
+<div id="count"></div>
+</div>
+<div id="notes"></div>
+<div id="hud"><div id="bar"></div></div>
+
+<script src="web/lens.js"></script>
+<script src="web/tubes.js"></script>
+<script src="web/draw.js"></script>
+<script src="slides/knot-atlas.js"></script>
+<script src="slides/knot-morph.js"></script>
+<script src="slides/prime-sum.js"></script>
+<script src="slides/slip-model.js"></script>
+<script src="slides/moves.js"></script>
+<script src="slides/tree3d.js"></script>
+<script src="slides/tree-assembly.js"></script>
+<script src="slides/board.js"></script>
+<script src="slides/figure2-moves.js"></script>
+<script src="slides/figure2.js"></script>
+<script src="slides/pad-disks.js"></script>
+<script src="slides/routing.js"></script>
+<script src="slides/recursive-trefoil.js"></script>
+<script src="slides/wild-history.js"></script>
+<script src="slides/diagram-zoom.js"></script>
+<script src="slides/deck.js"></script>
+</body>
+</html>
